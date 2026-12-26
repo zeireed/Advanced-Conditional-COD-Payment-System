@@ -1,0 +1,25 @@
+name: One-off SVN cleanup
+
+# Removes the build/ folder that was committed to trunk and tags/1.0.1 by mistake.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+      URL: https://plugins.svn.wordpress.org/advanced-conditional-cod-payment-system
+    steps:
+      - name: Install Subversion
+        run: command -v svn || (sudo apt-get update -qq && sudo apt-get install -y -qq subversion)
+      - name: Remove build/ from trunk and tags/1.0.1
+        run: |
+          svn rm "$URL/trunk/build" "$URL/tags/1.0.1/build" \
+            -m "Remove build folder added to 1.0.1 by mistake" \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --non-interactive --no-auth-cache
+          svn ls "$URL/trunk" "$URL/tags/1.0.1"

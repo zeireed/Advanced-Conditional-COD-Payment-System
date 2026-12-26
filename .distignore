@@ -6,6 +6,7 @@
 /.gitattributes
 /.distignore
 /README.md
+/build
 .DS_Store
 Thumbs.db
 *.zip

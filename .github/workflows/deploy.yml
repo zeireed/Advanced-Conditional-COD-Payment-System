@@ -40,17 +40,19 @@ jobs:
       - name: Lint PHP
         run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      # Built outside the checkout, so the deploy step never picks it up.
       - name: Build zip
         run: |
-          mkdir -p build/$SLUG
-          rsync -a --exclude-from=.distignore ./ build/$SLUG/
-          (cd build && zip -qr $SLUG.zip $SLUG)
-          unzip -l build/$SLUG.zip
+          mkdir -p "$RUNNER_TEMP/build/$SLUG"
+          rsync -a --exclude-from=.distignore ./ "$RUNNER_TEMP/build/$SLUG/"
+          (cd "$RUNNER_TEMP/build" && zip -qr $SLUG.zip $SLUG)
+          unzip -l "$RUNNER_TEMP/build/$SLUG.zip"
+          echo "ZIP=$RUNNER_TEMP/build/$SLUG.zip" >> "$GITHUB_ENV"
 
       - name: Attach zip to the release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/${{ env.SLUG }}.zip
+          files: ${{ env.ZIP }}
 
       - name: Deploy to WordPress.org
         if: env.SVN_USERNAME != '' && env.SVN_PASSWORD != ''
