@@ -47,13 +47,18 @@ function accodps_wc_advance_payment_enqueue_scripts() {
     if (is_checkout()) {
         // Enqueue Style
         wp_enqueue_style('wc-advance-cod-payment-style', plugin_dir_url(__FILE__) . 'assets/css/style.css', array(), '1.0.0');
-        wp_enqueue_script('wc-advance-cod-payment-ajax', plugin_dir_url(__FILE__) . 'assets/js/custom.js', array('jquery'), '1.1', true);
+        wp_enqueue_script('wc-advance-cod-payment-ajax', plugin_dir_url(__FILE__) . 'assets/js/custom.js', array('jquery'), '1.0.1', true);
         wp_localize_script('wc-advance-cod-payment-ajax', 'wc_advance_payment_params', array(
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('wc_advance_payment_nonce'),
             'advance_payment_percentage' => $accodps_adv_pay_per,
             'min_order_total' => $accodps_adv_min_order_total,
             'currency_symbol' => get_woocommerce_currency_symbol(),
+            'i18n'            => array(
+                'pay_now'     => __( 'Pay now (advance)', 'advanced-conditional-cod-payment-system' ),
+                'order_total' => __( 'Order total', 'advanced-conditional-cod-payment-system' ),
+                'due'         => __( 'Due on delivery', 'advanced-conditional-cod-payment-system' ),
+            ),
         ));
     }
 }

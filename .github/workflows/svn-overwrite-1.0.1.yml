@@ -1,0 +1,44 @@
+name: One-off - overwrite 1.0.1 on WordPress.org
+
+# Replaces trunk and tags/1.0.1 on WordPress.org SVN with this repository's files
+# (files in .distignore left out). Run once by hand, then delete this file.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  overwrite:
+    runs-on: ubuntu-latest
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+      URL: https://plugins.svn.wordpress.org/advanced-conditional-cod-payment-system
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check versions are 1.0.1
+        run: |
+          grep -qE '^Version: 1\.0\.1$' advanced-conditional-cod-payment-system.php
+          grep -qE '^Stable tag: 1\.0\.1$' readme.txt
+
+      - name: Install Subversion
+        run: command -v svn || (sudo apt-get update -qq && sudo apt-get install -y -qq subversion)
+
+      - name: Overwrite trunk and tags/1.0.1
+        run: |
+          svn checkout --depth immediates "$URL" "$HOME/svn"
+          cd "$HOME/svn"
+          svn update --set-depth infinity trunk
+          svn update --set-depth immediates tags
+          svn update --set-depth infinity tags/1.0.1
+          for dir in trunk tags/1.0.1; do
+            rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" "$dir/" --delete --delete-excluded
+          done
+          svn add . --force > /dev/null
+          svn status | grep '^!' | sed 's/! *//' | xargs -r -I% svn rm %@ > /dev/null
+          svn status
+          svn commit -m "1.0.1: apply the advance payment to the order total" \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --non-interactive --no-auth-cache
+          svn ls -R "$URL/tags/1.0.1"

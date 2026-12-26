@@ -1,39 +1,73 @@
+/* global wc_advance_payment_params */
+jQuery( function ( $ ) {
+	var params = window.wc_advance_payment_params;
+	var checked = false;
+	var request = null;
 
-jQuery(document).ready(function($) {
-    // Function to handle checkbox change
-    $('#advance_payment_checkbox').on('change', function() {
-        var isChecked = $(this).is(':checked');
-        var minOrderTotal = parseFloat(wc_advance_payment_params.min_order_total);
-        var advancePaymentPercentage = parseFloat(wc_advance_payment_params.advance_payment_percentage);
-        var currencySymbol = wc_advance_payment_params.currency_symbol;
+	if ( ! params ) {
+		return;
+	}
 
-        // Send AJAX request to get order total
-        $.ajax({
-            type: 'POST',
-            url: wc_advance_payment_params.ajax_url,
-            data: {
-                action: 'get_order_total',
-                nonce: wc_advance_payment_params.nonce
-            },
-            success: function(response) {
-                var orderTotal = parseFloat(response.replace(wc_advance_payment_params.currency_symbol, '').replace(',', ''));
-                if (isChecked) {
-                    // Calculate advance payment amount
-                    var advancePayment = orderTotal * (advancePaymentPercentage / 100);
-                    // Update the totals in the checkout page
-                    $('#order_review .order-total .woocommerce-Price-amount').text(wc_advance_payment_params.currency_symbol + advancePayment.toFixed(2));
-                    $('#order_review .order-total .woocommerce-Price-currencySymbol').text(wc_advance_payment_params.currency_symbol);
+	function clearSummary() {
+		$( '#order_review .accodps-summary-row' ).remove();
+		var $label = $( '#order_review .order-total th' );
+		if ( $label.data( 'accodpsLabel' ) ) {
+			$label.text( $label.data( 'accodpsLabel' ) );
+		}
+	}
 
-                    
-                } else {
-                    // Restore original order total
-                    $('#order_review .order-total .woocommerce-Price-amount').text(wc_advance_payment_params.currency_symbol + orderTotal.toFixed(2));
-                    $('#order_review .order-total .woocommerce-Price-currencySymbol').text(wc_advance_payment_params.currency_symbol);
-                    
-                }
-            }
-        });
-    });
-});
+	function row( cls, label, html ) {
+		return $( '<tr class="accodps-summary-row ' + cls + '"><th></th><td></td></tr>' )
+			.find( 'th' ).text( label ).end()
+			.find( 'td' ).html( html ).end();
+	}
 
+	// Amounts come from the server, calculated and formatted exactly as the order will be.
+	function applySummary() {
+		if ( request ) {
+			request.abort();
+		}
+		if ( ! checked ) {
+			clearSummary();
+			return;
+		}
+		request = $.post( params.ajax_url, { action: 'get_order_total', nonce: params.nonce } )
+			.done( function ( response ) {
+				if ( ! response || ! response.success || ! checked ) {
+					return;
+				}
+				var data = response.data;
+				var $totalRow = $( '#order_review .order-total' ).first();
+				var $label = $totalRow.find( 'th' );
 
+				clearSummary();
+				if ( ! $label.data( 'accodpsLabel' ) ) {
+					$label.data( 'accodpsLabel', $label.text() );
+				}
+				$totalRow.before( row( 'accodps-order-total', params.i18n.order_total, data.total ) );
+				$totalRow.before( row( 'accodps-due', params.i18n.due, data.remaining ) );
+				$label.text( params.i18n.pay_now );
+				$totalRow.find( 'td' ).html( '<strong>' + data.advance + '</strong>' );
+			} );
+	}
+
+	// Delegated: the checkbox is re-rendered every time the checkout refreshes.
+	$( document.body ).on( 'change', '#advance_payment_checkbox', function () {
+		checked = $( this ).is( ':checked' );
+		applySummary();
+	} );
+
+	// After a refresh the totals are re-rendered: keep the box ticked and the summary in place.
+	$( document.body ).on( 'updated_checkout', function () {
+		var $box = $( '#advance_payment_checkbox' );
+		if ( ! $box.length ) {
+			checked = false;
+			return;
+		}
+		if ( checked ) {
+			$box.prop( 'checked', true );
+		}
+		checked = $box.is( ':checked' );
+		applySummary();
+	} );
+} );

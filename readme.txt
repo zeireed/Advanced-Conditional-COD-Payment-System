@@ -52,6 +52,10 @@ Customers will receive an order confirmation email detailing the advance payment
 == Changelog ==
 
 = 1.0.1 =
+* Fix: the advance payment is now applied to the order. Before, customers who ticked the advance payment box were charged the full order total by the payment gateway (for example SSLCommerz), although the checkout showed the advance amount.
+* Fix: the checkout shows the amount to pay now, the order total and the amount due on delivery, in the store's price format.
+* Fix: the advance payment box keeps working after the checkout refreshes.
+* New: an order note records the order total, the advance paid and the amount due on delivery.
 * Tested up to WordPress 7.2 and WooCommerce 11.3.
 * Declared compatibility with WooCommerce High-Performance Order Storage (HPOS).
 * Added Advance Paid and Remaining Amount columns to the HPOS orders list.
@@ -75,3 +79,7 @@ Unordered list:
 * Dynamic updates based on user input.
 * Clear communication of payment requirements to customers.
 
+== Upgrade Notice ==
+
+= 1.0.1 =
+Important fix: customers who chose advance payment were charged the full order total. Update to charge only the advance.
