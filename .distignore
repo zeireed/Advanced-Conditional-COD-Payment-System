@@ -1,0 +1,12 @@
+# Left out of the WordPress.org release and the release zip (rsync --exclude-from).
+/.git
+/.github
+/.wordpress-org
+/.gitignore
+/.gitattributes
+/.distignore
+/README.md
+.DS_Store
+Thumbs.db
+*.zip
+*.log

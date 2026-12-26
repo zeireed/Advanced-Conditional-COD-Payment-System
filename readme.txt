@@ -2,10 +2,10 @@
 Contributors: iamnazmussakib, showhan, kausaralm
 Donate link: https://nazmussakib.site/donate/
 Tags: woocommerce, payment, conditional, cash-on-delivery, conditional cod
-Requires at least: 5.0
-Tested up to: 6.6
-Stable tag: 1.0
-Requires PHP: 7.2
+Requires at least: 5.6
+Tested up to: 7.2
+Stable tag: 1.0.1
+Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,11 +45,20 @@ Customers will receive an order confirmation email detailing the advance payment
 
 == Screenshots ==
 
-1. Plugin settings page in WooCommerce.
-2. Checkout page with the advance payment checkbox.
-3. Order confirmation email with advance payment details.
+1. Plugin View
+2. Go To Here To Edit This Plugin
+3. Plugin settings page in WooCommerce
+4. Frontend View
 
 == Changelog ==
+
+= 1.0.1 =
+* Tested up to WordPress 7.2 and WooCommerce 11.3.
+* Declared compatibility with WooCommerce High-Performance Order Storage (HPOS).
+* Added Advance Paid and Remaining Amount columns to the HPOS orders list.
+* Added direct file access protection to all PHP files.
+* Removed leftover debug output from the checkout payment gateway filter.
+* Synced Requires at least / Requires PHP headers with the main plugin file.
 
 = 1.0 =
 * Initial release of Advanced Conditional COD Payment System.

@@ -1,4 +1,8 @@
-<?php 
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 // Add settings page to WooCommerce menu
 add_action('admin_menu', 'accodps_wc_advance_payment_add_admin_menu');

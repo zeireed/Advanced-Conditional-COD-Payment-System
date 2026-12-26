@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Display custom fields in admin order page
 add_action('woocommerce_admin_order_totals_after_shipping', 'accodps_display_custom_order_meta_data_in_admin');
 function accodps_display_custom_order_meta_data_in_admin($order_id) {

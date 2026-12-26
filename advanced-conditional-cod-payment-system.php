@@ -2,14 +2,14 @@
 /*
 Plugin Name: Advanced Conditional COD Payment System
 Description: Make your cash on delivery(cod) safe with advanced payment.
-Version: 1.0
+Version: 1.0.1
 Author: Nazmus Sakib
 Author URI: http://nazmussakib.site/
 License: GPL2
 Requires at least: 5.6
-Tested up to: 6.6
 Requires PHP: 7.4
 WC requires at least: 4.0
+WC tested up to: 11.3
 Text Domain: advanced-conditional-cod-payment-system
 */
 
@@ -18,6 +18,13 @@ if (!defined('ABSPATH')) {
     exit;
 }
 define( 'ACCODPS_CD_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
+
+// Declare compatibility with WooCommerce High-Performance Order Storage (HPOS).
+add_action( 'before_woocommerce_init', function () {
+    if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+    }
+} );
 // Default Values
 $accodps_default_percentage = 20;
 $accodps_default_min_amount = 5000;

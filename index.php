@@ -1,3 +1,2 @@
 <?php
-
-// advanced cod payment systems!!
+// Silence is golden.

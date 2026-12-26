@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Display advance paid in the order summary table on the Thank You page
 function accodps_display_advance_paid_in_table($order_id) {
     $order = wc_get_order($order_id);

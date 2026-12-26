@@ -13,7 +13,6 @@ function accodps_cod_payment_gateway_disabled( $gateways ) {
     if(function_exists('WC') && WC()->cart){
         $cart_contents_total = WC()->cart->total;
         if($cart_contents_total > $accodps_adv_min_order_total){
-            print_r(WC()->cart->get_total);
             if ( isset($gateways['cod']) ) {
                 unset( $gateways['cod'] );
             }

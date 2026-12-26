@@ -1,0 +1,65 @@
+name: Deploy to WordPress.org
+
+# Runs when a GitHub release is published (tag 1.0.1 or v1.0.1).
+#  1. Checks the tag matches the plugin version (plugin header and readme Stable tag).
+#  2. Builds the plugin zip (files in .distignore left out) and attaches it to the release.
+#  3. Commits trunk, tags/<version> and assets (.wordpress-org/) to WordPress.org SVN,
+#     only when the SVN_USERNAME and SVN_PASSWORD repository secrets are set.
+# To deploy a release that was published before the secrets existed, re-run this
+# workflow's run for that release from the Actions tab.
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+env:
+  SLUG: advanced-conditional-cod-payment-system
+
+jobs:
+  release:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$tag" >> "$GITHUB_ENV"
+          header=$(grep -m1 -iE '^\s*\*?\s*Version:' "$SLUG.php" | awk '{print $NF}' | tr -d '\r')
+          stable=$(grep -m1 -iE '^Stable tag:' readme.txt | awk '{print $NF}' | tr -d '\r')
+          echo "Tag: $tag  Header: $header  Stable tag: $stable"
+          [ "$header" = "$tag" ] && [ "$stable" = "$tag" ] || { echo "::error::Tag $tag does not match the plugin version ($header) or Stable tag ($stable)."; exit 1; }
+
+      - name: Lint PHP
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Build zip
+        run: |
+          mkdir -p build/$SLUG
+          rsync -a --exclude-from=.distignore ./ build/$SLUG/
+          (cd build && zip -qr $SLUG.zip $SLUG)
+          unzip -l build/$SLUG.zip
+
+      - name: Attach zip to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/${{ env.SLUG }}.zip
+
+      - name: Deploy to WordPress.org
+        if: env.SVN_USERNAME != '' && env.SVN_PASSWORD != ''
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SLUG: ${{ env.SLUG }}
+          VERSION: ${{ env.VERSION }}
+          ASSETS_DIR: .wordpress-org
+
+      - name: Deploy skipped
+        if: env.SVN_USERNAME == '' || env.SVN_PASSWORD == ''
+        run: echo "::notice::WordPress.org deploy skipped. Add the SVN_USERNAME and SVN_PASSWORD repository secrets, then re-run this workflow run."

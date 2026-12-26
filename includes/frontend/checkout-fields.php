@@ -1,4 +1,8 @@
-<?php 
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 // Add custom checkbox to checkout page
 function accodps_wc_advance_payment_add_checkbox() {

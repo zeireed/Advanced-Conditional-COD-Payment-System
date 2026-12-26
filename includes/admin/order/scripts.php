@@ -1,4 +1,8 @@
-<?php 
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 add_action('admin_enqueue_scripts', 'accodps_advance_payment_order_total');
 function accodps_advance_payment_order_total(){

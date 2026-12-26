@@ -1,8 +1,13 @@
-<?php 
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 
 // Add custom columns to orders list
 add_filter('manage_edit-shop_order_columns', 'accodps_advanced_conditional_cod_system_add_order_columns');
+add_filter('manage_woocommerce_page_wc-orders_columns', 'accodps_advanced_conditional_cod_system_add_order_columns');
 function accodps_advanced_conditional_cod_system_add_order_columns($columns) {
     $new_columns = array();
 
@@ -18,11 +23,15 @@ function accodps_advanced_conditional_cod_system_add_order_columns($columns) {
 }
 
 // Populate custom columns
-add_action('manage_shop_order_posts_custom_column', 'accodps_advanced_conditional_cod_system_populate_order_columns');
-function accodps_advanced_conditional_cod_system_populate_order_columns($column) {
+add_action('manage_shop_order_posts_custom_column', 'accodps_advanced_conditional_cod_system_populate_order_columns', 10, 2);
+add_action('manage_woocommerce_page_wc-orders_custom_column', 'accodps_advanced_conditional_cod_system_populate_order_columns', 10, 2);
+function accodps_advanced_conditional_cod_system_populate_order_columns($column, $order_or_id = null) {
 
-    global $post;
-    $order = wc_get_order($post->ID);
+    // HPOS passes the order object; the legacy posts screen passes the post ID.
+    $order = ( $order_or_id instanceof WC_Order ) ? $order_or_id : wc_get_order( $order_or_id ? $order_or_id : get_the_ID() );
+    if ( ! $order ) {
+        return;
+    }
 
     if ('order_total' === $column) {
         $original_total = $order->get_meta('_original_order_total');
