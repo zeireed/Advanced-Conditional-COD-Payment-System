@@ -1,0 +1,35 @@
+name: Update WordPress.org readme and assets
+
+# When readme.txt or the images in .wordpress-org/ change on main, update the
+# plugin's WordPress.org page without a new release: readme.txt in trunk and in
+# tags/<Stable tag>, plus the assets folder. Code changes still need a release.
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'readme.txt'
+      - '.wordpress-org/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    name: Push readme and assets
+    runs-on: ubuntu-latest
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update WordPress.org
+        if: env.SVN_USERNAME != '' && env.SVN_PASSWORD != ''
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SLUG: advanced-conditional-cod-payment-system
+          ASSETS_DIR: .wordpress-org
+          README_NAME: readme.txt
+          IGNORE_OTHER_FILES: true

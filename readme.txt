@@ -1,6 +1,5 @@
 === Advanced Conditional COD Payment System ===
 Contributors: iamnazmussakib, showhan, kausaralm
-Donate link: https://nazmussakib.site/donate/
 Tags: woocommerce, payment, conditional, cash-on-delivery, conditional cod
 Requires at least: 5.6
 Tested up to: 7.2
