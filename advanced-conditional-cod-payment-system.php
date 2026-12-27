@@ -65,5 +65,7 @@ function accodps_wc_advance_payment_enqueue_scripts() {
 add_action('wp_enqueue_scripts', 'accodps_wc_advance_payment_enqueue_scripts');
 
 
+require_once( ACCODPS_CD_PLUGIN_PATH . 'includes/order-summary.php');
+require_once( ACCODPS_CD_PLUGIN_PATH . 'includes/compat-sslcommerz.php');
 require_once( ACCODPS_CD_PLUGIN_PATH . 'includes/frontend/frontend.php');
 require_once( ACCODPS_CD_PLUGIN_PATH . 'includes/admin/admin.php');

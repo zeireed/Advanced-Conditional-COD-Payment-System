@@ -64,6 +64,18 @@ function accodps_wc_advance_payment_update_order_total( $order ) {
     $order->update_meta_data( '_advance_payment', wc_format_decimal( $advance_amount, wc_get_price_decimals() ) );
     $order->update_meta_data( '_remaining_payment', wc_format_decimal( $remaining_amount, wc_get_price_decimals() ) );
 
+    // The remaining amount is a "Due on delivery" line with a negative amount, so the order total is
+    // the advance and stays the advance when the order is saved or recalculated.
+    $fee = new WC_Order_Item_Fee();
+    $fee->set_name( __( 'Due on delivery', 'advanced-conditional-cod-payment-system' ) );
+    $fee->set_amount( wc_format_decimal( -$remaining_amount, wc_get_price_decimals() ) );
+    $fee->set_total( wc_format_decimal( -$remaining_amount, wc_get_price_decimals() ) );
+    $fee->set_tax_status( 'none' );
+    $fee->set_total_tax( 0 );
+    $fee->set_taxes( array() );
+    $fee->add_meta_data( '_accodps_due', 'yes', true );
+    $order->add_item( $fee );
+
     // The amount the customer pays now.
     $order->set_total( $advance_amount );
 }

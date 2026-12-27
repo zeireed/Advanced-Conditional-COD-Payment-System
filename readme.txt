@@ -56,6 +56,12 @@ Customers will receive an order confirmation email detailing the advance payment
 * Fix: the checkout shows the amount to pay now, the order total and the amount due on delivery, in the store's price format.
 * Fix: the advance payment box keeps working after the checkout refreshes.
 * New: an order note records the order total, the advance paid and the amount due on delivery.
+* Fix: the order total stays at the advance amount when the order is saved or recalculated in the admin. The remaining amount is kept as a "Due on delivery" order line.
+* New: the thank you page, My Account, emails and invoices show the order total, the amount paid in advance and the amount due on delivery.
+* New: invoice support for PDF Invoices & Packing Slips for WooCommerce, Challan (PDF Invoice & Packing Slip for WooCommerce) and Social Order Manager for WooCommerce, and any invoice plugin that uses WooCommerce's order totals.
+* Fix: SSLCommerz Payment Gateway (hosted checkout) no longer shows "405 Method Not Allowed" when the customer is sent to the payment page.
+* Fix: the admin order screen shows the advance amounts only on orders with an advance payment.
+* Fix: the admin orders script loads from the correct address.
 * Tested up to WordPress 7.2 and WooCommerce 11.3.
 * Declared compatibility with WooCommerce High-Performance Order Storage (HPOS).
 * Added Advance Paid and Remaining Amount columns to the HPOS orders list.
